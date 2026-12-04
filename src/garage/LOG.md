@@ -443,3 +443,25 @@ read; lane 2's "coins returned" question is open.
 `npm run garage -- orders on 3`. Ratify or strike the harvest rows in `REGISTER.md` (and tick
 `founder ✓` on the seven Notion rows as each is folded). Answer the five questions under the
 table when convenient; none blocks the loop.
+
+## 2026-12-03 · mini · a second way to pay: an API key in the Keychain
+
+**What landed.** `workers/garage/auth.ts` now looks for a Keychain item `squaloo-garage` /
+`api-key` before the wrasse token. When it is there, the run is given `ANTHROPIC_API_KEY`
+and is billed to the API account; when it is not, nothing changes. The order is: OAuth token
+in the environment, API key in the environment, Keychain API key, Keychain wrasse token, host
+login. `workers/garage/auth.test.ts` holds the order with a stub Keychain (seven tests; no
+`security` call). Written from the orchestrator session, by the V6 plan's action 2: headless
+and batch runs go to the API account.
+
+**Not done, by design.** The charter is untouched. Section 7's Identity line still names only
+the wrasse token, and the kill-switch line says "the Keychain item" in the singular; both are
+a founder reword at the next charter pass. Until then the rule is: `npm run garage -- doctor`
+names the source in use, and that is the item to delete. No Keychain item was created, read
+or changed in this sitting. No run was made. The budget lines are unchanged; under an API
+key the per-run and per-day figures are money actually billed.
+
+**Next, on the mini, by the founder.** Merge this PR and `git pull` on main. To use it, store
+the key yourself (`security add-generic-password -s squaloo-garage -a api-key -w`, which asks
+for the value and keeps it off the command line), then run `npm run garage -- doctor` and
+read the `auth` line. To go back, delete that item.
