@@ -40,6 +40,28 @@ export function feedbackSubject(raw: string | string[] | undefined | null): stri
   return FEEDBACK_SUBJECTS[normalizeSource(raw)];
 }
 
+/**
+ * The feedback mail's opening, already written, so the ask is small and
+ * specific: three questions about the last time it happened, not opinions
+ * about Solomon (the Mom Test: ask about their life and the past, not your
+ * idea). The visitor can delete it; it is only a starting point.
+ */
+export const FEEDBACK_BODY = [
+  "Hi Marshal,",
+  "",
+  "The last time an answer was hard to find on the floor:",
+  "",
+  "1. What happened?",
+  "2. Who did I ask, or what did I check?",
+  "3. How long did it take to settle?",
+  "",
+].join("\n");
+
+/** The feedback mailto: subject by source, body as above, both encoded. */
+export function feedbackMailto(raw: string | string[] | undefined | null, to = "marshal@squaloo.com"): string {
+  return `mailto:${to}?subject=${encodeURIComponent(feedbackSubject(raw))}&body=${encodeURIComponent(FEEDBACK_BODY)}`;
+}
+
 export { mailto } from "../../../lib/mail.ts";
 export { makeRateLimiter, type SignupInput } from "../../../lib/newsletter.ts";
 export { SOURCES, normalizeSource, type Source } from "../../../lib/newsletter.ts";

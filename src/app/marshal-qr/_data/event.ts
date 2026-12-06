@@ -18,3 +18,9 @@ export const EVENT: EventStrip | null = null;
  * /solomon/baseline is live; flip to true in the same change that ships it.
  */
 export const BASELINE_LIVE = false;
+
+/**
+ * The date the page's story was last revised, shown in the footer so a
+ * visitor can tell it is current. Change it when the copy changes.
+ */
+export const PAGE_UPDATED = "December 6, 2026";
