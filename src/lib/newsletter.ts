@@ -88,7 +88,7 @@ export function sourceColumnWidth(sql: string): number | null {
  * as the board. (Lives here so the shared newsletter components do not depend
  * on a route folder; /marshal-qr's meridian.ts re-exports it.)
  */
-export const SOURCES = ["board", "stage", "flyer", "card", "linkedin"] as const;
+export const SOURCES = ["board", "stage", "flyer", "card", "linkedin", "email"] as const;
 export type Source = (typeof SOURCES)[number];
 
 const SOURCE_SET: ReadonlySet<string> = new Set(SOURCES);

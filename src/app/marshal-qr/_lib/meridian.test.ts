@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkSignup, humanSize, mailto, makeRateLimiter, normalizeSource, qrRedirectPath } from "./meridian.ts";
+import { checkSignup, FEEDBACK_BODY, feedbackMailto, feedbackSubject, humanSize, mailto, makeRateLimiter, normalizeSource, qrRedirectPath, SOURCES } from "./meridian.ts";
 
 test("an absent or unknown ?src= reads as the board", () => {
   assert.equal(normalizeSource(undefined), "board");
@@ -19,12 +19,33 @@ test("/qr is the flyer, /qr/<known> is that source, and nothing else reaches the
   assert.equal(qrRedirectPath(undefined), "/marshal-qr?src=flyer");
   assert.equal(qrRedirectPath("stage"), "/marshal-qr?src=stage");
   assert.equal(qrRedirectPath("card"), "/marshal-qr?src=card");
+  assert.equal(qrRedirectPath("email"), "/marshal-qr?src=email");
   // The guard: hostile or unknown segments never appear in the redirect.
   for (const hostile of ["//evil.example", "https://evil.example", "stage&src=x", "%2F%2Fevil", "../solomon", "board"]) {
     const loc = qrRedirectPath(hostile);
     assert.ok(loc === "/marshal-qr", `${hostile} -> ${loc}`);
     assert.ok(!loc.includes("evil") && !loc.includes(".."), loc);
   }
+});
+
+test("every source has its own feedback subject, and an unknown one reads as the board", () => {
+  const subjects = SOURCES.map((s) => feedbackSubject(s));
+  assert.equal(new Set(subjects).size, SOURCES.length);
+  assert.equal(feedbackSubject("email"), "Replying to your note");
+  assert.equal(feedbackSubject("tiktok"), feedbackSubject("board"));
+  assert.equal(feedbackSubject(null), feedbackSubject("board"));
+  assert.equal(mailto(feedbackSubject("stage")), "mailto:marshal@squaloo.com?subject=I%20saw%20your%20talk");
+});
+
+test("the feedback mail carries its subject and the three questions, encoded, to Marshal only", () => {
+  const link = feedbackMailto("email");
+  assert.ok(link.startsWith("mailto:marshal@squaloo.com?subject=Replying%20to%20your%20note&body="), link);
+  const url = new URL(link);
+  assert.equal(url.searchParams.get("body"), FEEDBACK_BODY);
+  assert.equal(url.searchParams.get("subject"), "Replying to your note");
+  assert.match(FEEDBACK_BODY, /1\. What happened\?/);
+  // A hostile ?src= changes nothing but falls back to the board's subject.
+  assert.equal(new URL(feedbackMailto("x&cc=evil@example.com")).searchParams.get("cc"), null);
 });
 
 test("the mail actions encode their subjects", () => {

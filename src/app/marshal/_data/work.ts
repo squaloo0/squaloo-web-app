@@ -4,8 +4,8 @@
  * component (WorkEntry) renders them.
  *
  * Media is referenced by key into ./media.ts, which is generated from the
- * web-media manifest. /marshal-qr keeps its own work list in
- * src/app/marshal-qr/_data/work.ts; the two overlap on purpose for now.
+ * web-media manifest. /marshal-qr no longer keeps a work list of its own; it
+ * points here.
  */
 import type { MediaKey } from "./media";
 

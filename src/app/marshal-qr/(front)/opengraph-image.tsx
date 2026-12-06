@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "You scanned a go board. Squaloo at Meridian, November 14.";
+export const alt = "You scanned a go board. Marshal Aldoph, founder of Squaloo.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,7 +34,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ fontSize: 88, lineHeight: 1.05, fontWeight: 500 }}>You scanned a go board.</div>
         <div style={{ fontSize: 30, letterSpacing: 4, textTransform: "uppercase", color: "#5a544a" }}>
-          Squaloo · Meridian · Nov 14
+          Marshal Aldoph · Founder, Squaloo
         </div>
       </div>
     ),

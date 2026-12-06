@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AppFooter from "@/components/AppFooter";
 import { WRAP } from "@/components/house/ui";
+import { PAGE_UPDATED } from "../_data/event";
 
 /**
  * The privacy line says exactly what the site records: the existing
@@ -18,6 +19,7 @@ export default function Footer() {
           request logs.) A newsletter signup stores your email, the name you give, and where you scanned from.
         </p>
         <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.14em]">
+          <span className="inline-flex min-h-11 items-center text-sq-label">Updated {PAGE_UPDATED}</span>
           <Link href="/marshal-qr/archive" className="inline-flex min-h-11 items-center text-sq-ink hover:text-solomon-blue">
             Marshal-QR v1.0, archived
           </Link>
