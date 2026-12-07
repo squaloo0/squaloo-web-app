@@ -10,7 +10,11 @@
 #   - wrasse's token in the login Keychain: service squaloo-garage, account wrasse
 #     (mint with `claude setup-token`, store with
 #      security add-generic-password -U -s squaloo-garage -a wrasse -w "$(pbpaste)")
-#   - gh signed in, for publishing approved diffs
+#   - ops's GitHub app key on this Mac (solomon-os SQU-208, ADR 0004; stored with solomon-os's
+#     scripts/ops/github_app_store.py) and solomon-os checked out at SOLOMON_REPO (default
+#     ~/Projects/solomon-os): every fetch, push and pull request goes as ops through its
+#     scripts/ops/github_app.py, never through gh's or git's saved sign-in. gh must be on PATH,
+#     but it is never signed in for this.
 # Reads .env.local from the repo root at run time (the CLI does that itself).
 set -eu
 
@@ -33,15 +37,20 @@ render() {
   [ -n "$GIT" ] && P="$P:$(dirname "$GIT")"
   P="$P:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
   MACHINE="${GARAGE_MACHINE_NAME:-$(hostname -s | tr 'A-Z' 'a-z')}"
+  OPS_REPO="${SOLOMON_REPO:-$HOME/Projects/solomon-os}"
+  OPS_PYTHON="${SOLOMON_OPS_PYTHON:-$(command -v python3 || true)}"
+  [ -n "$OPS_PYTHON" ] || { echo "python3 not on PATH; the ops GitHub helper needs it"; exit 3; }
   mkdir -p "$LOGDIR" "$HOME/Library/LaunchAgents"
   sed -e "s|@NODE@|$NODE|g" -e "s|@REPO@|$REPO|g" -e "s|@PATH@|$P|g" -e "s|@HOME@|$HOME|g" \
       -e "s|@MACHINE@|$MACHINE|g" -e "s|@LOG@|$LOG|g" \
+      -e "s|@SOLOMON_REPO@|$OPS_REPO|g" -e "s|@OPS_PYTHON@|$OPS_PYTHON|g" \
       "$HERE/$LABEL.plist.template" > "$PLIST"
   plutil -lint "$PLIST" >/dev/null
   echo "rendered $PLIST"
   echo "  node    $NODE"
   echo "  gh      ${GH:-missing}"
   echo "  machine $MACHINE"
+  echo "  github  ops via $OPS_REPO/scripts/ops/github_app.py ($OPS_PYTHON)"
   echo "  repo    $REPO"
   echo "  log     $LOG"
 }
@@ -53,10 +62,13 @@ probe() {
   else
     echo "  token   keychain squaloo-garage/wrasse: MISSING; runs would use this Mac's host login, if any"
   fi
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    echo "  gh      signed in"
+  OPS_APP="${SOLOMON_REPO:-$HOME/Projects/solomon-os}/scripts/ops/github_app.py"
+  if [ ! -f "$OPS_APP" ]; then
+    echo "  github  no ops helper at $OPS_APP; rung-1 runs and publishing refuse until solomon-os is there"
+  elif WHY="$("${SOLOMON_OPS_PYTHON:-python3}" -I "$OPS_APP" identity ops 2>&1 >/dev/null)"; then
+    echo "  github  ops: key present; fetches, pushes and pull requests go as ops"
   else
-    echo "  gh      not signed in; publishing will fail until it is"
+    echo "  github  ops refused; rung-1 runs and publishing refuse, nothing falls back: $WHY"
   fi
 }
 
