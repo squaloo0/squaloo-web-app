@@ -14,10 +14,10 @@ export type EventStrip = { name: string; date: string; line: string };
 export const EVENT: EventStrip | null = null;
 
 /**
- * The Site Baseline link in the feedback section (MQ-4). Off until
- * /solomon/baseline is live; flip to true in the same change that ships it.
+ * The Site Baseline link in the feedback section (MQ-4). On since
+ * /solomon/baseline shipped (PR #93, Dec 7).
  */
-export const BASELINE_LIVE = false;
+export const BASELINE_LIVE = true;
 
 /**
  * The date the page's story was last revised, shown in the footer so a
