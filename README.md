@@ -10,6 +10,7 @@ This repo is public. Nothing sensitive goes in commits, PRs, or pages (`CLAUDE.m
 |---|---|---|
 | `/` | The house: squaloo.com, one page on the kit | `src/app/page.tsx` |
 | `/solomon` | The product page. Requests to `solomon-os.ai` are rewritten to it, URL unchanged | `src/app/solomon/page.tsx`, `next.config.ts` |
+| `/solomon/baseline` | The Site Baseline request page (SQU-470): one form that writes a row to Notion's Owners & Sites and emails Marshal. Needs `NOTION_BASELINE_TOKEN` and `RESEND_API_KEY` in Vercel; off production it says which is missing | `src/app/solomon/baseline/`, `src/lib/baseline.ts` |
 | `/measured` | Eval results with their boundaries, the nightly ledger, devlog posts tagged `measured` | `src/data/measured.ts`, `src/data/ledger.ts` |
 | `/measured/next` | Staged rebuild of `/measured` over the ruler export; returns 404 on production builds | `src/data/ruler_export.ts`, `src/lib/ruler_view.ts` |
 | `/roadmap` | Current and past gates, criteria in plain language | `src/data/roadmap.ts` |
@@ -51,6 +52,7 @@ Other scripts: `npm run seed` (Marshal-QR schema seed via ts-node), `npm run rem
 There is no CI in this repo (no `.github/`). Checks that exist and are run by hand:
 
 - `npm run remora:test`, `npm run garage:test`: unit tests for the two corners.
+- `npm run baseline:test`: the Site Baseline form's rules (fields, honeypot, rate limit, the Notion row and the email).
 - `node --experimental-strip-types scripts/check_ruler_view.ts` and `npx tsx scripts/check_research_search.ts`: planted-defect proofs that the `/measured` guards fire; fixtures in `scripts/fixtures/`.
 - `python3 scripts/check_gen_research_search.py`: the same for the research-search generator.
 

@@ -11,6 +11,7 @@
     "meridian:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/app/marshal-qr/_lib/meridian.test.ts",
     "newsletter:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/lib/newsletter.test.ts",
     "now:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/lib/now.test.ts",
+    "baseline:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/lib/baseline.test.ts",
     "remora": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON workers/remora/cli.ts",
     "remora:worker": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON workers/remora/worker.ts",
     "remora:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/remora/**/*.test.ts\"",
