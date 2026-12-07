@@ -34,6 +34,10 @@
     <string>@HOME@</string>
     <key>GARAGE_MACHINE_NAME</key>
     <string>@MACHINE@</string>
+    <key>SOLOMON_REPO</key>
+    <string>@SOLOMON_REPO@</string>
+    <key>SOLOMON_OPS_PYTHON</key>
+    <string>@OPS_PYTHON@</string>
     <key>NODE_ENV</key>
     <string>production</string>
   </dict>

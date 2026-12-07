@@ -2,7 +2,7 @@
  * `npm run garage -- <command> [args]`
  *
  * The door to the cleaning station.
- *   doctor                  charter version and hash, auth source, ledger, HALT, SDK
+ *   doctor                  charter version and hash, auth source, GitHub identity, ledger, HALT, SDK
  *   migrate                 apply src/garage/db/migrations to Neon
  *   run [hat] [--ticket T] [--model M] [--prompt "..."]   one run of wrasse, headless
  *   work [--once] [--every S]   pick up dashboard commands and run them, forever or once
@@ -24,6 +24,9 @@
  *   hash                    sha256 of the branch's diff against origin/main, for approve
  *   approve <diff-hash> [--note "..."]   the founder's approval row for one exact diff
  *   publish <run-id>        push an approved run's branch and open its PR (no model involved)
+ *
+ * Everything that reaches GitHub (a rung-1 run's fetch, publish's push and pull request) goes as
+ * ops, Solomon's scheduled-jobs GitHub app, through solomon-os's helper, or not at all: see github.ts.
  */
 import "../../src/garage/env.ts"; // .env.local → process.env, first
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -49,6 +52,7 @@ import { hitsLines } from "../../src/garage/core/hits.ts";
 import { CHARTER_FILE, HALT_FILE, runOnce } from "./run.ts";
 import { HATS, type Hat } from "./hats.ts";
 import { commitAll, diffHash, openPr, prepareWorktree, push } from "./git.ts";
+import { opsDoctorLine, opsFrom, type Ops } from "./github.ts";
 import { branchFor, prBody, prTitle, publishVerdict, slugify } from "../../src/garage/core/propose.ts";
 import { resolveAuth } from "./auth.ts";
 
@@ -79,6 +83,7 @@ async function main(): Promise<number> {
       console.log(`  model     ${MODEL}`);
       console.log(`  budget    ${prettyUsd(PER_RUN_USD)} per run · ${prettyUsd(PER_DAY_USD)} per day`);
       console.log(`  auth      ${auth.source}${auth.length ? ` · length ${auth.length}` : ""}`);
+      console.log(`  github    ${await opsDoctorLine(process.env)}`);
       console.log(`  ledger    ${ledgerWired() ? "wired" : "NEON_DATABASE_URL is not set"}`);
       console.log(`  halt      ${existsSync(join(REPO, HALT_FILE)) ? "ON: " + HALT_FILE + " is present, runs exit at launch" : "off"}`);
       console.log(`  sdk       @anthropic-ai/claude-agent-sdk ${sdk.version}`);
@@ -385,7 +390,7 @@ async function oneRun(hatName: string, hat: Hat, o: { prompt: string | null; tic
   let branch: string | null = null;
   if (hat.rung >= 1) {
     branch = branchFor(hat.kind ?? "feat", o.ticket ? `${o.ticket}-${slugify((o.prompt ?? hatName).slice(0, 40))}` : (o.prompt ?? hatName).slice(0, 40));
-    cwd = await prepareWorktree(REPO, branch);
+    cwd = await prepareWorktree(REPO, branch, opsFrom(process.env));
     console.log(`  branch ${branch} · worktree ${cwd}`);
   }
   const started = Date.now();
@@ -435,7 +440,16 @@ async function publishRun(idOrPrefix: string): Promise<boolean> {
     console.log(`  publish: already published at ${r.prUrl}`);
     return true;
   }
-  const cwd = await prepareWorktree(REPO, r.branch);
+  let ops: Ops;
+  try {
+    ops = opsFrom(process.env);
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    await noteRun(r.id, `publish refused: ${why}`);
+    console.log(`  publish refused: ${why}`);
+    return false;
+  }
+  const cwd = await prepareWorktree(REPO, r.branch, ops);
   const current = await diffHash(cwd);
   const v = publishVerdict({ recordedHash: r.diffHash, currentHash: current, approved: await neonLedger.approvedHashes(), verdict: r.verdict });
   if (!v.ok) {
@@ -443,13 +457,13 @@ async function publishRun(idOrPrefix: string): Promise<boolean> {
     console.log(`  publish refused: ${v.reason}`);
     return false;
   }
-  const pushed = await push(cwd, r.branch);
+  const pushed = await push(cwd, r.branch, ops);
   if (pushed.status !== 0) {
     await noteRun(r.id, `push failed: ${pushed.stderr.trim().slice(0, 300)}`);
     console.log(`  push failed: ${pushed.stderr.trim()}`);
     return false;
   }
-  const url = await openPr(cwd, prTitle(r.report, r.branch), prBody({ runId: r.id, report: r.report, charterVersion: r.charterVersion, charterHash: r.charterHash, costUsd: r.costUsd, diffHash: current! }));
+  const url = await openPr(cwd, prTitle(r.report, r.branch), prBody({ runId: r.id, report: r.report, charterVersion: r.charterVersion, charterHash: r.charterHash, costUsd: r.costUsd, diffHash: current! }), ops);
   await setPrUrl(r.id, url);
   console.log(`  published ${r.branch} → ${url}`);
   return true;

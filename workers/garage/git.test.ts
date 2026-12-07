@@ -4,6 +4,10 @@ import { mkdtempSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { commitAll, currentBranch, diffHash, prepareWorktree, push, removeWorktree, run, worktreeRoot } from "./git.ts";
+import type { Ops } from "./github.ts";
+
+/** The origin here is a path on disk, which asks no credentials, so the ops helper is never run (github.test.ts covers it). */
+const OPS: Ops = { python: "python3", helper: "/nowhere/scripts/ops/github_app.py" };
 
 /** A repo with a bare "origin" beside it, one commit on main, pushed. */
 async function scratchRepo(): Promise<{ repo: string; origin: string }> {
@@ -24,12 +28,12 @@ async function scratchRepo(): Promise<{ repo: string; origin: string }> {
 
 test("rung 1's worktree: a branch from origin/main, beside the repo, never inside it", async () => {
   const { repo } = await scratchRepo();
-  const dir = await prepareWorktree(repo, "wrasse/feat/x");
+  const dir = await prepareWorktree(repo, "wrasse/feat/x", OPS);
   assert.ok(dir.startsWith(worktreeRoot(repo)), dir);
   assert.ok(!dir.startsWith(repo + "/"), "the worktree is not inside the primary checkout");
   assert.equal(await currentBranch(dir), "wrasse/feat/x");
   assert.equal(await currentBranch(repo), "main", "the primary checkout is untouched");
-  assert.equal(await prepareWorktree(repo, "wrasse/feat/x"), dir, "a second call reuses it");
+  assert.equal(await prepareWorktree(repo, "wrasse/feat/x", OPS), dir, "a second call reuses it");
 
   assert.equal(await diffHash(dir), null, "nothing on the branch yet");
   assert.equal(await commitAll(dir, "nothing"), false, "nothing dirty, nothing committed");
@@ -46,7 +50,7 @@ test("rung 1's worktree: a branch from origin/main, beside the repo, never insid
   const h2 = await diffHash(dir);
   assert.notEqual(h1, h2, "the hash follows the diff");
 
-  const pushed = await push(dir, "wrasse/feat/x");
+  const pushed = await push(dir, "wrasse/feat/x", OPS);
   assert.equal(pushed.status, 0, pushed.stderr);
   const onOrigin = (await run("git", ["ls-remote", "--heads", "origin", "wrasse/feat/x"], repo)).stdout;
   assert.match(onOrigin, /refs\/heads\/wrasse\/feat\/x/, "the branch landed on origin");
