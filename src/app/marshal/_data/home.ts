@@ -5,6 +5,9 @@
  * The bio and the pillars are carried over from the founder's existing
  * /founder page, trimmed; the pillar levels are self-rated there and kept as
  * he wrote them. Draft copy: the founder edits it into his own voice here.
+ *
+ * `lineage` is "Where we came from", moved here from the root page (SQU-482),
+ * set in the present tense.
  */
 import type { MediaKey } from "./media";
 
@@ -71,4 +74,26 @@ export const HOME = {
       ],
     },
   ],
+  lineage: {
+    eyebrow: "Where we came from",
+    heading: "An inside-out view, withered technology, and a theory about dumb models.",
+    cards: [
+      {
+        k: "The spiral · inside out",
+        t: "Our ethos starts on the inside and works outward: the line a hand draws while it is thinking. Squaloo means “do you.” The method comes before the product.",
+      },
+      {
+        k: "Withered technology",
+        t: "Mature, cheap, well-understood parts, used laterally: a credit-card-sized computer, a small open model, the export a controller already makes. Nothing exotic has to be true for Solomon to work.",
+      },
+      {
+        k: "Dumb model theory",
+        t: "Low-compute models doing jobs for bigger models, the way algebra builds the algorithm from simple parts. Small, exact, composable, and easy to put at the edge. That idea is the root of Solomon.",
+      },
+    ],
+    now: {
+      k: "Now · Solomon",
+      t: "The plant floor, where owning it and verifying it are already the rule.",
+    },
+  },
 } as const;
