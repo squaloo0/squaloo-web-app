@@ -14,6 +14,7 @@ import MarshalHeader from "./_components/MarshalHeader";
 import { HOME } from "./_data/home";
 import Bio from "./_sections/Bio";
 import Capabilities from "./_sections/Capabilities";
+import Lineage from "./_sections/Lineage";
 import MoreWorkList from "./_sections/MoreWorkList";
 import Timeline from "./_sections/Timeline";
 
@@ -53,6 +54,7 @@ export default function MarshalHome() {
         <Timeline />
         <MoreWorkList />
         <Capabilities />
+        <Lineage />
       </main>
       <MarshalFooter />
     </div>
